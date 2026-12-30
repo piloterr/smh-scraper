@@ -1,22 +1,22 @@
 <p align="center">
-  <a href="https://www.piloterr.com"><img src="images/banner.png" alt="Sydney Morning Herald Scraper API by Piloterr – scrape Sydney Morning Herald data as JSON" width="100%"></a>
+  <a href="https://www.piloterr.com?utm_source=github&amp;utm_medium=referral&amp;utm_campaign=smh-scraper"><img src="images/banner.png" alt="Sydney Morning Herald Scraper API by Piloterr – scrape Sydney Morning Herald data as JSON" width="100%"></a>
 </p>
 
 # Sydney Morning Herald Scraper API
 
-[![Discord](https://img.shields.io/badge/Discord-Join%20the%20community-5865F2?logo=discord&logoColor=white)](https://discord.gg/CFj3ph8aHU) [![Get API key](https://img.shields.io/badge/Piloterr-Get%20a%20free%20API%20key-111827)](https://app.piloterr.com) [![API docs](https://img.shields.io/badge/Docs-OpenAPI-0EA5E9)](https://app.piloterr.com/openapi) [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+[![Discord](https://img.shields.io/badge/Discord-Join%20the%20community-5865F2?logo=discord&logoColor=white)](https://discord.gg/CFj3ph8aHU) [![Get API key](https://img.shields.io/badge/Piloterr-Get%20a%20free%20API%20key-111827)](https://app.piloterr.com/register?utm_source=github&utm_medium=referral&utm_campaign=smh-scraper) [![API docs](https://img.shields.io/badge/Docs-OpenAPI-0EA5E9)](https://app.piloterr.com/openapi) [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
 The **Piloterr Sydney Morning Herald Scraper API** lets you extract public data from Sydney Morning Herald as **clean, structured JSON** — no proxies, headless browsers or HTML parsing to maintain. Endpoints available in production:
 
-- **Sydney Morning Herald Article API** — Read one Sydney Morning Herald story: headline, byline, timestamps, and paragraphs.
-- **Sydney Morning Herald Search API** — List Sydney Morning Herald stories from the front page, a section URL, or a keyword.
+- **Sydney Morning Herald Article API** — Get the headline, summary, author, dates, section and full text of a Sydney Morning Herald story from its URL, to follow Australian news.
+- **Sydney Morning Herald Search API** — Search the Sydney Morning Herald by keyword or list its front page, and get headlines with story URLs to follow Australian news.
 
 Use it for media monitoring, news aggregation, sentiment analysis, market intelligence or grounding LLM answers with fresh articles.
 
 | Endpoint | Path | Credits | What you get |
 |---|---|---|---|
-| [Sydney Morning Herald Article API](#sydney-morning-herald-article-api) | `/v2/smh/article` | 100 | Read one Sydney Morning Herald story |
-| [Sydney Morning Herald Search API](#sydney-morning-herald-search-api) | `/v2/smh/search` | 100 | List Sydney Morning Herald stories from the front page, a section URL, or a keyword. |
+| [Sydney Morning Herald Article API](#sydney-morning-herald-article-api) | `/v2/smh/article` | 100 | Get the headline, summary, author, dates, section and full text of a Sydney Morning Herald story from its URL, to follow Australian news. |
+| [Sydney Morning Herald Search API](#sydney-morning-herald-search-api) | `/v2/smh/search` | 100 | Search the Sydney Morning Herald by keyword or list its front page, and get headlines with story URLs to follow Australian news. |
 
 ## Table of contents
 
@@ -33,7 +33,7 @@ Use it for media monitoring, news aggregation, sentiment analysis, market intell
 
 ## How it works
 
-1. **Create a free Piloterr account** and copy your API key from the [dashboard](https://app.piloterr.com).
+1. **Create a free Piloterr account** and copy your API key from the [dashboard](https://app.piloterr.com/register?utm_source=github&utm_medium=referral&utm_campaign=smh-scraper).
 2. **Send a `GET` (or `POST`) request** to `https://api.piloterr.com/v2/...` with the header `x-api-key: YOUR_API_KEY`.
 3. **Receive structured JSON** — Piloterr handles rendering, proxies, retries and parsing.
 
@@ -47,7 +47,7 @@ pip install requests        # Python
 
 ## Sydney Morning Herald Article API
 
-Read one Sydney Morning Herald story: headline, byline, timestamps, and paragraphs.
+Get the headline, summary, author, dates, section and full text of a Sydney Morning Herald story from its URL, to follow Australian news.
 
 `GET | POST https://api.piloterr.com/v2/smh/article` · **100 credits per request** · [Full reference](https://app.piloterr.com/openapi)
 
@@ -55,7 +55,7 @@ Read one Sydney Morning Herald story: headline, byline, timestamps, and paragrap
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
-| `query` | string | ✅ | Sydney Morning Herald article URL from search. |
+| `query` | string | ✅ | URL of a story on smh.com.au, or its path starting with a slash, such as a url value returned by Sydney Morning Herald Search. |
 
 ### Python example
 
@@ -68,7 +68,7 @@ response = requests.get(
     "https://api.piloterr.com/v2/smh/article",
     headers={"x-api-key": os.environ["PILOTERR_API_KEY"]},
     params={
-        "query": "https://www.smh.com.au/politics/federal/rabbi-says-bondi-hanukkah-event-has-global-significance-as-crowds-gather-20261206-p61k65.html",
+        "query": "https://www.smh.com.au/world/north-america/what-we-know-about-the-us-strikes-on-cuba-20261228-p61p3g.html",
     },
     timeout=120,
 )
@@ -85,14 +85,16 @@ type SydneyMorningHeraldArticle = {
   url?: string;
   title?: string;
   authors?: string[];
+  section?: string;
   image_url?: string;
   paragraphs?: string[];
+  updated_at?: string;
   description?: string;
   published_at?: string;
 };
 
 const params = new URLSearchParams({
-  "query": "https://www.smh.com.au/politics/federal/rabbi-says-bondi-hanukkah-event-has-global-significance-as-crowds-gather-20261206-p61k65.html",
+  "query": "https://www.smh.com.au/world/north-america/what-we-know-about-the-us-strikes-on-cuba-20261228-p61p3g.html",
 });
 
 const response = await fetch(`https://api.piloterr.com/v2/smh/article?${params}`, {
@@ -113,7 +115,7 @@ POST https://api.piloterr.com/v2/smh/article
 x-api-key: YOUR_API_KEY
 Content-Type: application/json
 
-{"query": "https://www.smh.com.au/politics/federal/rabbi-says-bondi-hanukkah-event-has-global-significance-as-crowds-gather-20261206-p61k65.html"}
+{"query": "https://www.smh.com.au/world/north-america/what-we-know-about-the-us-strikes-on-cuba-20261228-p61p3g.html"}
 ```
 </details>
 
@@ -123,18 +125,20 @@ Example response from the API reference, abridged — real values depend on the 
 
 ```json
 {
-  "url": "https://www.smh.com.au/politics/federal/rabbi-says-bondi-hanukkah-event-has-global-significance-as-crowds-gather-20261206-p61k65.html",
-  "title": "‘You should never have known pain like this’, PM tells more than 15,000 at Bondi anniversary",
+  "url": "https://www.smh.com.au/world/north-america/what-we-know-about-the-us-strikes-on-cuba-20261228-p61p3g.html",
+  "title": "What we know about the US strikes on Cuba",
   "authors": [
     "example"
   ],
-  "image_url": "https://static.ffx.io/images/$zoom_0.6429%2C$multiply_0.7025%2C$ratio_1.777778%2C$width_1059%2C$x_246%2C$y_835/t_crop_custom/q_86%2Cf_aut…",
+  "section": "north-america",
+  "image_url": "https://static.ffx.io/images/$zoom_0.9177%2C$multiply_0.7025%2C$ratio_1.777778%2C$width_1059%2C$x_0%2C$y_0/t_crop_custom/q_86%2Cf_auto/af…",
   "paragraphs": [
-    "Updated December 6, 2026 — 10:12pm , first published 2:39pm",
-    "You have reached your maximum number of saved items."
+    "US President Donald Trump has announced military action against Cuba in the form of “precision strikes”, which may be followed by a “much…",
+    "Trump said US strikes destroyed a military facility and naval shipyard in the Port of Havana where he claims amphibious and aerial attack…"
   ],
-  "description": "Prime Minister Anthony Albanese said an attack on Jewish Australians was an attack on all Australians as the crowd greeted him in a muted…",
-  "published_at": "2026-12-06T03:39:12Z"
+  "updated_at": "2026-12-28T09:10:45Z",
+  "description": "US President Donald Trump has announced “precision strikes” on Cuba. Here’s what we know so far.",
+  "published_at": "2026-12-28T09:10:45Z"
 }
 ```
 
@@ -142,17 +146,19 @@ Example response from the API reference, abridged — real values depend on the 
 
 | Field | Type | Description |
 |---|---|---|
-| `url` | string |  |
-| `title` | string |  |
-| `authors` | string[] |  |
-| `image_url` | string |  |
-| `paragraphs` | string[] |  |
-| `description` | string |  |
-| `published_at` | string |  |
+| `url` | string | URL of the story. |
+| `title` | string | Headline of the story. |
+| `authors` | string[] | Names of the authors, when the page credits them. |
+| `section` | string | Section of the site the story is filed under, such as nsw or north-america. |
+| `image_url` | string | URL of the main image. |
+| `paragraphs` | string[] | Text of the page in reading order, one string per paragraph. |
+| `updated_at` | string | Last update date and time, ISO 8601 in UTC. |
+| `description` | string | Short summary published with the story. |
+| `published_at` | string | Publication date and time, ISO 8601 in UTC. |
 
 ## Sydney Morning Herald Search API
 
-List Sydney Morning Herald stories from the front page, a section URL, or a keyword.
+Search the Sydney Morning Herald by keyword or list its front page, and get headlines with story URLs to follow Australian news.
 
 `GET | POST https://api.piloterr.com/v2/smh/search` · **100 credits per request** · [Full reference](https://app.piloterr.com/openapi)
 
@@ -160,8 +166,8 @@ List Sydney Morning Herald stories from the front page, a section URL, or a keyw
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
-| `query` | string | — | Keyword, a Sydney Morning Herald URL, or empty for the front page. |
-| `page` | number | — | Page number. Starts at 1. |
+| `query` | string | — | Keyword for the site search, or URL of a page on smh.com.au. Empty lists the front page. |
+| `page` | number | — | Slice of 20 stories of the front page or of a site page, from 1. A keyword search has only page 1. |
 
 ### Python example
 
@@ -174,7 +180,7 @@ response = requests.get(
     "https://api.piloterr.com/v2/smh/search",
     headers={"x-api-key": os.environ["PILOTERR_API_KEY"]},
     params={
-        "query": "https://www.smh.com.au",
+        "query": "climate",
     },
     timeout=120,
 )
@@ -191,19 +197,18 @@ type SydneyMorningHeraldSearch = {
   results?: {
     url?: string;
     title?: string;
-    image_url?: string;
   }[];
   pagination?: {
     next?: unknown;
     page?: number;
     per_page?: number;
-    total_pages?: number;
-    total_results?: number;
+    total_pages?: unknown;
+    total_results?: unknown;
   };
 };
 
 const params = new URLSearchParams({
-  "query": "https://www.smh.com.au",
+  "query": "climate",
 });
 
 const response = await fetch(`https://api.piloterr.com/v2/smh/search?${params}`, {
@@ -224,7 +229,7 @@ POST https://api.piloterr.com/v2/smh/search
 x-api-key: YOUR_API_KEY
 Content-Type: application/json
 
-{"query": "https://www.smh.com.au"}
+{"query": "climate"}
 ```
 </details>
 
@@ -236,17 +241,20 @@ Example response from the API reference, abridged — real values depend on the 
 {
   "results": [
     {
-      "url": "https://www.smh.com.au/politics/federal/rabbi-says-bondi-hanukkah-event-has-global-significance-as-crowds-gather-20261206-p61k65.html",
-      "title": "‘You should never have known pain like this’, PM tells more than 15,000 at Bondi anniversary",
-      "image_url": "https://static.ffx.io/images/$zoom_0.6429%2C$multiply_0.7025%2C$ratio_1.777778%2C$width_1059%2C$x_246%2C$y_835/t_crop_custom/q_86%2Cf_aut…"
+      "url": "https://www.smh.com.au/environment/climate-change/ready-or-not-how-can-we-prepare-for-a-hostile-climate-20260807-p60mcb.html",
+      "title": "Ready or not: How can we prepare for a hostile climate?"
+    },
+    {
+      "url": "https://www.smh.com.au/national/climate-conference-ends-without-agreement-20261123-p61gcg.html",
+      "title": "Climate conference ends without agreement"
     }
   ],
   "pagination": {
     "next": null,
     "page": 1,
     "per_page": 20,
-    "total_pages": 2,
-    "total_results": 40
+    "total_pages": null,
+    "total_results": null
   }
 }
 ```
@@ -255,16 +263,15 @@ Example response from the API reference, abridged — real values depend on the 
 
 | Field | Type | Description |
 |---|---|---|
-| `results[]` | object[] |  |
+| `results[]` | object[] | Stories found, each with its title and url, and image_url when the page gives one. |
 | `results[].url` | string |  |
 | `results[].title` | string |  |
-| `results[].image_url` | string |  |
-| `pagination` | object |  |
+| `pagination` | object | page, per_page (stories returned), total_results and total_pages of the fetched page (null for a keyword search), and next. |
 | `pagination.next` | null |  |
 | `pagination.page` | integer |  |
 | `pagination.per_page` | integer |  |
-| `pagination.total_pages` | integer |  |
-| `pagination.total_results` | integer |  |
+| `pagination.total_pages` | null |  |
+| `pagination.total_results` | null |  |
 
 ## Code examples in other languages
 
@@ -293,7 +300,7 @@ Ready-to-run examples live in the [`examples/`](examples) folder. Each one reads
 - **No infrastructure** — no proxies, headless browsers or CAPTCHA solving to run yourself.
 - **Structured JSON** — stable, documented fields instead of brittle HTML selectors.
 - **Pay per request** — transparent credit cost per endpoint, failed requests are retried for you.
-- **One API key, hundreds of sources** — Sydney Morning Herald plus many other e-commerce, search and company data endpoints in the [Piloterr library](https://www.piloterr.com/library).
+- **One API key, hundreds of sources** — Sydney Morning Herald plus many other e-commerce, search and company data endpoints in the [Piloterr library](https://www.piloterr.com/library?utm_source=github&utm_medium=referral&utm_campaign=smh-scraper).
 - **Any language** — plain HTTPS + JSON, with examples for Python, TypeScript, cURL, PHP, C#, Go, Java, Ruby and Node.js.
 - **Run it over a list** — [Piloterr Dataflow](https://github.com/piloterr/dataflow) calls this API for every row of a CSV or a list, once or on a schedule, and returns the results as a file, an alert or a webhook.
 
@@ -309,11 +316,11 @@ No. Piloterr handles rendering, proxy rotation and retries on its side. You only
 
 ### How much does a request cost?
 
-Credits per call: `/v2/smh/article` **100**, `/v2/smh/search` **100**. See the [Piloterr website](https://www.piloterr.com) for plans.
+Credits per call: `/v2/smh/article` **100**, `/v2/smh/search` **100**. See the [Piloterr website](https://www.piloterr.com?utm_source=github&utm_medium=referral&utm_campaign=smh-scraper) for plans.
 
 ### What data does the Sydney Morning Herald API return?
 
-Each endpoint returns structured JSON: **Sydney Morning Herald Article** — `url`, `title`, `authors`, `image_url`, `paragraphs`, `description`; **Sydney Morning Herald Search** — `results[]`, `results[].url`, `results[].title`, `results[].image_url`, `pagination`, `pagination.next`.
+Each endpoint returns structured JSON: **Sydney Morning Herald Article** — `url`, `title`, `authors`, `section`, `image_url`, `paragraphs`; **Sydney Morning Herald Search** — `results[]`, `results[].url`, `results[].title`, `pagination`, `pagination.next`, `pagination.page`.
 
 ### How do I paginate Sydney Morning Herald results?
 
@@ -352,20 +359,20 @@ Use Piloterr from your own language with a typed client:
 ## Support
 
 - 💬 Join the [Piloterr Discord](https://discord.gg/CFj3ph8aHU) to ask questions and share what you build.
-- 📚 Browse the [API reference (OpenAPI)](https://app.piloterr.com/openapi) and the [Piloterr library](https://www.piloterr.com/library).
-- 🔑 [Get your API key](https://app.piloterr.com).
+- 📚 Browse the [API reference (OpenAPI)](https://app.piloterr.com/openapi) and the [Piloterr library](https://www.piloterr.com/library?utm_source=github&utm_medium=referral&utm_campaign=smh-scraper).
+- 🔑 [Get your API key](https://app.piloterr.com/register?utm_source=github&utm_medium=referral&utm_campaign=smh-scraper).
 
 ---
 
 <p align="center">
-  <a href="https://www.piloterr.com">
+  <a href="https://www.piloterr.com?utm_source=github&amp;utm_medium=referral&amp;utm_campaign=smh-scraper">
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset="images/logo-dark.svg">
       <img src="images/logo.svg" alt="Piloterr" height="32">
     </picture>
   </a>
   <br>
-  <sub>Built by <a href="https://www.piloterr.com">Piloterr</a> — web scraping APIs for e-commerce, search, real estate and more, one API key.</sub>
+  <sub>Built by <a href="https://www.piloterr.com?utm_source=github&amp;utm_medium=referral&amp;utm_campaign=smh-scraper">Piloterr</a> — web scraping APIs for e-commerce, search, real estate and more, one API key.</sub>
 </p>
 
 <sub>Sydney Morning Herald is a trademark of its respective owner. This repository is not affiliated with or endorsed by Sydney Morning Herald. Examples are released under the MIT license.</sub>
